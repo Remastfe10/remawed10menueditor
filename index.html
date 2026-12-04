@@ -30,6 +30,37 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+
+        /* Layout PC identico durante lo scatto della Foto Menu anche da mobile */
+        .desktop-capture-mode {
+            width: 1400px !important;
+            max-width: 1400px !important;
+            min-width: 1400px !important;
+            padding: 32px !important;
+            background-color: #f8fafc !important;
+        }
+        .desktop-capture-mode #captureHeaderCard {
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+        }
+        .desktop-capture-mode #captureSummaryRow {
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+        }
+        .desktop-capture-mode #weeklyCalorieBreakdown {
+            width: auto !important;
+            flex-wrap: nowrap !important;
+        }
+        .desktop-capture-mode #weeklyGrid {
+            display: grid !important;
+            grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+            gap: 16px !important;
+        }
+        .desktop-capture-mode .no-capture {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -39,29 +70,29 @@
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div>
                 <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-center gap-3">
-                    <i class="fa-solid fa-utensils text-yellow-400"></i> REMAWED10 MENU
+                    <i class="fa-solid fa-utensils text-yellow-400"></i> <span>REMAWED10 MENU</span>
                 </h1>
                 <p id="dynamicPrivacyBanner" class="text-sm sm:text-base text-indigo-100 mt-1 font-medium bg-indigo-900/50 px-3 py-1 rounded-lg inline-block border border-indigo-500/30">
-                    <i class="fa-solid fa-shield-halved text-emerald-400 mr-1.5"></i> i tuoi dati non vengono salvati in nessun cloud o pc ma nel tuo account google 100% privato!
+                    <i class="fa-solid fa-hard-drive text-emerald-400 mr-1.5"></i> <span data-i18n="privacyLocal">I tuoi dati sono salvati sul tuo dispositivo locale (Browser).</span>
                 </p>
             </div>
             
-            <!-- Quick Actions Toolbar (Settings, Add Menu, Capture Photo, Storage Status) -->
+            <!-- Quick Actions Toolbar (Settings, Capture Photo, Storage Status) -->
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <!-- Storage Badge -->
                 <div id="storageIndicator" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold backdrop-blur-sm border border-white/20">
-                    <i class="fa-brands fa-google text-blue-400"></i>
-                    <span id="storageModeText">Google Account (Predefinito)</span>
+                    <i class="fa-solid fa-hard-drive text-emerald-400"></i>
+                    <span id="storageModeText" data-i18n="badgeLocal">Dispositivo Locale (Predefinito)</span>
                 </div>
 
                 <!-- Capture Photo Button -->
                 <button onclick="captureMenuPhoto()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg hover:shadow-emerald-600/30 transition-all transform active:scale-95">
-                    <i class="fa-solid fa-camera"></i> <span class="hidden sm:inline">Foto Menu</span>
+                    <i class="fa-solid fa-camera"></i> <span data-i18n="photoMenu">Foto Menu</span>
                 </button>
 
                 <!-- Settings Button -->
                 <button onclick="openSettingsModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm backdrop-blur-sm border border-white/20 transition-all transform active:scale-95">
-                    <i class="fa-solid fa-gear"></i> <span class="hidden sm:inline">Impostazioni</span>
+                    <i class="fa-solid fa-gear"></i> <span class="hidden sm:inline" data-i18n="settings">Impostazioni</span>
                 </button>
             </div>
         </div>
@@ -76,7 +107,7 @@
             
             <!-- Add Menu Button (+) -->
             <button onclick="openAddMenuModal()" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-all min-w-max transform active:scale-95">
-                <i class="fa-solid fa-plus text-base"></i> Nuovo Menu
+                <i class="fa-solid fa-plus text-base"></i> <span data-i18n="newMenu">Nuovo Menu</span>
             </button>
         </div>
     </nav>
@@ -85,34 +116,34 @@
     <main id="captureArea" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         <!-- Active Menu Header & Controls -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div id="captureHeaderCard" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
             <div>
                 <div class="flex items-center gap-3">
                     <h2 id="activeMenuTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Caricamento...</h2>
-                    <button onclick="openEditActiveMenuModal()" class="text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-slate-100 transition-colors" title="Modifica Nome Menu">
+                    <button onclick="openEditActiveMenuModal()" class="no-capture text-slate-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-slate-100 transition-colors" data-i18n-title="editMenuNameTitle" title="Modifica Nome Menu">
                         <i class="fa-solid fa-pen-to-square text-lg"></i>
                     </button>
                 </div>
-                <p id="activeMenuSubtitle" class="text-slate-500 text-sm mt-1">Organizza i tuoi pasti settimanali e monitora l'apporto calorico in modo semplice ed intuitivo.</p>
+                <p id="activeMenuSubtitle" data-i18n="menuSubtitle" class="text-slate-500 text-sm mt-1">Organizza i tuoi pasti settimanali in modo semplice ed intuitivo.</p>
             </div>
             
-            <div class="flex items-center gap-3">
+            <div class="no-capture flex items-center gap-3">
                 <button onclick="deleteActiveMenu()" class="px-4 py-2 rounded-xl text-red-600 hover:bg-red-50 font-semibold text-sm transition-colors border border-red-200 flex items-center gap-2">
-                    <i class="fa-solid fa-trash-can"></i> Elimina Menu
+                    <i class="fa-solid fa-trash-can"></i> <span data-i18n="deleteMenu">Elimina Menu</span>
                 </button>
             </div>
         </div>
 
-        <!-- Weekly Calorie Overview Summary Banner -->
-        <div class="mb-8 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-3xl p-6 shadow-lg border border-orange-400/30">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <!-- Weekly Calorie Overview Summary Banner (Hidden by default unless enabled in Settings) -->
+        <div id="weeklyCalorieBanner" class="hidden mb-8 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-3xl p-6 shadow-lg border border-orange-400/30">
+            <div id="captureSummaryRow" class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full border border-white/30">Riepilogo Calorico Settimanale</span>
+                    <span data-i18n="weeklySummaryBadge" class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full border border-white/30">Riepilogo Calorico Settimanale</span>
                     <h3 class="text-2xl sm:text-3xl font-black mt-2 flex items-center gap-2">
-                        <i class="fa-solid fa-fire-flame-curved text-yellow-300"></i> Totale Settimanale: <span id="weeklyCalorieTotalDisplay">0</span> kcal
+                        <i class="fa-solid fa-fire-flame-curved text-yellow-300"></i> <span data-i18n="weeklyTotalLabel">Totale Settimanale:</span> <span id="weeklyCalorieTotalDisplay">0</span> kcal
                     </h3>
                     <p class="text-amber-100 text-sm mt-1">
-                        Media Giornaliera: <strong id="weeklyCalorieAvgDisplay">0</strong> kcal/giorno
+                        <span data-i18n="dailyAvgLabel">Media Giornaliera:</span> <strong id="weeklyCalorieAvgDisplay">0</strong> <span data-i18n="kcalPerDay">kcal/giorno</span>
                     </p>
                 </div>
                 <div id="weeklyCalorieBreakdown" class="flex flex-wrap gap-2 w-full md:w-auto">
@@ -130,28 +161,27 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 mt-auto py-6 text-center text-sm text-slate-500">
-        <p>REMAWED10 MENU &bull; Progettato per la massima privacy e personalizzazione.</p>
+        <p data-i18n="footerText">REMAWED10 MENU &bull; Progettato per la massima privacy e personalizzazione.</p>
     </footer>
 
     <!-- ================= MODALS & OVERLAYS ================= -->
 
-    <!-- Welcome Onboarding Screen (Appears only when no meals are added) -->
+    <!-- Welcome Onboarding Screen -->
     <div id="welcomeScreen" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300 hidden">
         <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-100 flex flex-col items-center text-center p-6 sm:p-8 animate-fade-in">
-            <!-- Image 1.png with aspect-ratio containment and no awkward cropping -->
             <div class="w-full max-h-[50vh] flex justify-center items-center overflow-hidden rounded-2xl bg-slate-50 mb-6 p-2 border border-slate-100">
                 <img src="1.png" alt="REMAWED10 HUB Welcome" onerror="this.src='https://placehold.co/600x350/6366f1/ffffff?text=REMAWED10+HUB'" class="max-w-full max-h-[45vh] w-auto h-auto object-contain rounded-xl drop-shadow-md">
             </div>
             
-            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+            <h2 data-i18n="welcomeTitle" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
                 Crea il tuo menu con REMAWED10 HUB!
             </h2>
-            <p class="text-slate-500 text-sm sm:text-base max-w-md mb-8">
-                Pianifica la tua settimana alimentari, monitora le calorie in modo facile e tieni tutti i tuoi dati protetti al 100%.
+            <p data-i18n="welcomeDesc" class="text-slate-500 text-sm sm:text-base max-w-md mb-8">
+                Pianifica la tua settimana alimentare in modo facile e tieni tutti i tuoi dati protetti al 100%.
             </p>
 
             <button onclick="dismissWelcomeScreen()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-base shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
-                <span>Continua</span>
+                <span data-i18n="continueBtn">Continua</span>
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
         </div>
@@ -162,7 +192,7 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 transform transition-all">
             <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 text-white flex justify-between items-center">
                 <h3 id="mealModalTitle" class="text-lg font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-utensils"></i> Aggiungi Cibo
+                    <i class="fa-solid fa-utensils"></i> <span data-i18n="addFood">Aggiungi Cibo</span>
                 </h3>
                 <button onclick="closeMealModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
@@ -171,25 +201,23 @@
                 <input type="hidden" id="mealEditId">
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tipo di Pasto</label>
-                    <select id="mealTypeSelect" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
-                        <!-- Dynamically populated meal types -->
-                    </select>
+                    <label data-i18n="mealTypeLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tipo di Pasto</label>
+                    <select id="mealTypeSelect" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all"></select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Cibo / Piatto</label>
-                    <input type="text" id="mealNameInput" required placeholder="Es. Pasta al pomodoro fresco..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
+                    <label data-i18n="foodNameLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Cibo / Piatto</label>
+                    <input type="text" id="mealNameInput" required data-i18n-placeholder="foodNamePlaceholder" placeholder="Es. Pasta al pomodoro fresco..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Calorie (kcal - opzionale)</label>
-                    <input type="number" id="mealCaloriesInput" min="0" step="1" placeholder="Es. 350" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
+                <div id="mealCaloriesField">
+                    <label data-i18n="caloriesLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Calorie (kcal - opzionale)</label>
+                    <input type="number" id="mealCaloriesInput" min="0" step="1" data-i18n-placeholder="caloriesPlaceholder" placeholder="Es. 350" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
                 </div>
 
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeMealModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Salva Cibo</button>
+                    <button type="button" onclick="closeMealModal()" data-i18n="cancelBtn" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
+                    <button type="submit" data-i18n="saveFoodBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Salva Cibo</button>
                 </div>
             </form>
         </div>
@@ -200,7 +228,7 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100">
             <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
                 <h3 id="detailModalTitle" class="text-lg font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-circle-info text-indigo-400"></i> Dettaglio Piatto
+                    <i class="fa-solid fa-circle-info text-indigo-400"></i> <span data-i18n="dishDetailTitle">Dettaglio Piatto</span>
                 </h3>
                 <button onclick="closeDetailModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
@@ -209,15 +237,15 @@
                     <span id="detailBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wider">Colazione</span>
                     <h4 id="detailFoodName" class="text-xl font-bold text-slate-900 mt-2 break-words">Nome Piatto</h4>
                 </div>
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
+                <div id="detailCaloriesBox" class="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
                     <i class="fa-solid fa-fire-flame-curved text-amber-500 text-xl"></i>
                     <div>
-                        <h5 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Calorie Apportate</h5>
+                        <h5 data-i18n="caloriesProvided" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Calorie Apportate</h5>
                         <p id="detailFoodCalories" class="text-lg font-extrabold text-slate-800">-- kcal</p>
                     </div>
                 </div>
                 <div class="flex justify-end pt-2">
-                    <button onclick="closeDetailModal()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all">Chiudi</button>
+                    <button onclick="closeDetailModal()" data-i18n="closeBtn" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all">Chiudi</button>
                 </div>
             </div>
         </div>
@@ -228,18 +256,18 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
             <div class="bg-indigo-600 px-6 py-4 text-white flex justify-between items-center">
                 <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-folder-plus"></i> Aggiungi Nuovo Menu
+                    <i class="fa-solid fa-folder-plus"></i> <span data-i18n="addNewMenuTitle">Aggiungi Nuovo Menu</span>
                 </h3>
                 <button onclick="closeAddMenuModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
             <form onsubmit="handleCreateMenu(event)" class="p-6 space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Menu</label>
-                    <input type="text" id="newMenuNameInput" required placeholder="Es. Dieta Estiva, Menu Sportivo..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
+                    <label data-i18n="menuNameLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Menu</label>
+                    <input type="text" id="newMenuNameInput" required data-i18n-placeholder="menuNamePlaceholder" placeholder="Es. Dieta Estiva, Menu Sportivo..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeAddMenuModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Crea Menu</button>
+                    <button type="button" onclick="closeAddMenuModal()" data-i18n="cancelBtn" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
+                    <button type="submit" data-i18n="createMenuBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Crea Menu</button>
                 </div>
             </form>
         </div>
@@ -250,18 +278,18 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
             <div class="bg-indigo-600 px-6 py-4 text-white flex justify-between items-center">
                 <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-pen"></i> Rinomina Menu
+                    <i class="fa-solid fa-pen"></i> <span data-i18n="renameMenuTitle">Rinomina Menu</span>
                 </h3>
                 <button onclick="closeEditActiveMenuModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
             <form onsubmit="handleRenameMenu(event)" class="p-6 space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nuovo Nome</label>
+                    <label data-i18n="newNameLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nuovo Nome</label>
                     <input type="text" id="editMenuNameInput" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeEditActiveMenuModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Aggiorna</button>
+                    <button type="button" onclick="closeEditActiveMenuModal()" data-i18n="cancelBtn" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm transition-all">Annulla</button>
+                    <button type="submit" data-i18n="updateBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Aggiorna</button>
                 </div>
             </form>
         </div>
@@ -272,34 +300,39 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-100 max-h-[90vh] flex flex-col">
             <div class="bg-gradient-to-r from-slate-800 to-indigo-900 px-6 py-4 text-white flex justify-between items-center">
                 <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-sliders"></i> Impostazioni Avanzate & Account
+                    <i class="fa-solid fa-sliders"></i> <span data-i18n="settingsTitle">Impostazioni Avanzate</span>
                 </h3>
                 <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
             <div class="p-6 overflow-y-auto space-y-6 flex-grow">
+
+                <!-- Calorie Counter Toggle Section (Off by default) -->
+                <div>
+                    <h4 data-i18n="caloriesFeatureHeading" class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-fire-flame-curved text-amber-500"></i> Contatore Calorie
+                    </h4>
+                    <label class="flex items-center justify-between p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/70 transition-all">
+                        <div class="pr-4">
+                            <span data-i18n="caloriesToggleLabel" class="font-bold text-slate-800 text-sm block">Attiva contatore delle calorie</span>
+                            <span data-i18n="caloriesToggleSub" class="text-xs text-slate-500 mt-0.5 block">Disattivato di default. Mostra totali giornalieri, settimanali e campo kcal sui piatti.</span>
+                        </div>
+                        <input type="checkbox" id="calorieCounterCheckbox" onchange="toggleCalorieCounter(this.checked)" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0">
+                    </label>
+                </div>
                 
                 <!-- Storage Mode Section -->
                 <div>
-                    <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-cloud text-indigo-600"></i> Modalità di Salvataggio Dati
+                    <h4 data-i18n="storageModeHeading" class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-hard-drive text-indigo-600"></i> Modalità di Salvataggio Dati
                     </h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label class="flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all hover:bg-slate-50" id="labelStorageGoogle">
-                            <div class="flex items-center justify-between mb-2">
-                                <i class="fa-brands fa-google text-blue-600 text-xl"></i>
-                                <input type="radio" name="storageMode" value="google" onchange="changeStorageMode('google')" class="accent-indigo-600">
-                            </div>
-                            <span class="font-bold text-slate-800 text-sm">Account Google</span>
-                            <span class="text-xs text-slate-500 mt-1">Predefinito & Privato</span>
-                        </label>
-
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label class="flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all hover:bg-slate-50" id="labelStorageLocal">
                             <div class="flex items-center justify-between mb-2">
                                 <i class="fa-solid fa-hard-drive text-emerald-600 text-xl"></i>
                                 <input type="radio" name="storageMode" value="local" onchange="changeStorageMode('local')" class="accent-indigo-600">
                             </div>
-                            <span class="font-bold text-slate-800 text-sm">Dispositivo Locale</span>
-                            <span class="text-xs text-slate-500 mt-1">Salvataggio su browser (localStorage)</span>
+                            <span data-i18n="storageLocalLabel" class="font-bold text-slate-800 text-sm">Dispositivo Locale</span>
+                            <span data-i18n="storageLocalSub" class="text-xs text-slate-500 mt-1">Predefinito • Salvataggio su browser (localStorage)</span>
                         </label>
 
                         <label class="flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition-all hover:bg-slate-50" id="labelStorageNone">
@@ -307,8 +340,8 @@
                                 <i class="fa-solid fa-ban text-amber-600 text-xl"></i>
                                 <input type="radio" name="storageMode" value="none" onchange="changeStorageMode('none')" class="accent-indigo-600">
                             </div>
-                            <span class="font-bold text-slate-800 text-sm">Nessun Salvataggio</span>
-                            <span class="text-xs text-slate-500 mt-1">Volatile (solo sessione corrente)</span>
+                            <span data-i18n="storageNoneLabel" class="font-bold text-slate-800 text-sm">Nessun Salvataggio</span>
+                            <span data-i18n="storageNoneSub" class="text-xs text-slate-500 mt-1">Volatile (solo sessione corrente)</span>
                         </label>
                     </div>
                 </div>
@@ -316,22 +349,20 @@
                 <!-- Custom Meal Types Section -->
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                        <h4 data-i18n="mealTypesHeading" class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                             <i class="fa-solid fa-list-check text-indigo-600"></i> Gestione Tipi di Pasto Giornalieri
                         </h4>
                         <button onclick="openAddMealTypeSubModal()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-all">
-                            <i class="fa-solid fa-plus mr-1"></i> Nuovo Tipo
+                            <i class="fa-solid fa-plus mr-1"></i> <span data-i18n="newTypeBtn">Nuovo Tipo</span>
                         </button>
                     </div>
 
-                    <div id="mealTypesListContainer" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                        <!-- Populated dynamically -->
-                    </div>
+                    <div id="mealTypesListContainer" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
 
             </div>
             <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
-                <button onclick="closeSettingsModal()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Salva e Chiudi</button>
+                <button onclick="closeSettingsModal()" data-i18n="saveAndCloseBtn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all">Salva e Chiudi</button>
             </div>
         </div>
     </div>
@@ -340,24 +371,24 @@
     <div id="mealTypeSubModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-100">
             <div class="bg-indigo-600 px-6 py-4 text-white flex justify-between items-center">
-                <h3 class="text-lg font-bold">Nuovo Tipo di Pasto</h3>
+                <h3 data-i18n="newMealTypeTitle" class="text-lg font-bold">Nuovo Tipo di Pasto</h3>
                 <button onclick="closeAddMealTypeSubModal()" class="text-white/80 hover:text-white text-xl font-bold p-1">&times;</button>
             </div>
             <form onsubmit="handleCreateMealType(event)" class="p-6 space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Pasto</label>
-                    <input type="text" id="customMealTypeName" required placeholder="Es. Spuntino Notturno" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
+                    <label data-i18n="mealNameLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nome del Pasto</label>
+                    <input type="text" id="customMealTypeName" required data-i18n-placeholder="mealNamePlaceholder" placeholder="Es. Spuntino Notturno" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 font-medium bg-slate-50 outline-none transition-all">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Colore di Sfondo</label>
+                    <label data-i18n="bgColorLabel" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Colore di Sfondo</label>
                     <div class="flex items-center gap-3">
                         <input type="color" id="customMealTypeColor" value="#ffedd5" class="w-12 h-12 rounded-xl cursor-pointer border border-slate-200 p-1 bg-white">
-                        <span class="text-xs text-slate-500">Scegli il colore di sfondo per le schede di questo pasto.</span>
+                        <span data-i18n="bgColorDesc" class="text-xs text-slate-500">Scegli il colore di sfondo per le schede di questo pasto.</span>
                     </div>
                 </div>
                 <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" onclick="closeAddMealTypeSubModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm">Annulla</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">Aggiungi</button>
+                    <button type="button" onclick="closeAddMealTypeSubModal()" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold text-sm">Annulla</button>
+                    <button type="submit" data-i18n="addBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">Aggiungi</button>
                 </div>
             </form>
         </div>
@@ -366,26 +397,360 @@
     <!-- Notification Toast / Custom Message Box -->
     <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
-    <!-- JavaScript Application Logic -->
     <script>
-        // Days of the week in Italian
-        const DAYS_OF_WEEK = [
-            "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"
-        ];
+        const BASE_STRINGS = {
+            privacyLocal: "I tuoi dati sono salvati sul tuo dispositivo locale (Browser).",
+            privacyNone: "Modalità temporanea attiva: i tuoi dati non verranno salvati al riavvio!",
+            badgeLocal: "Dispositivo Locale (Predefinito)",
+            badgeNone: "Nessun Salvataggio",
+            photoMenu: "Foto Menu",
+            settings: "Impostazioni",
+            newMenu: "Nuovo Menu",
+            defaultMenuName: "Menu Principale",
+            editMenuNameTitle: "Modifica Nome Menu",
+            menuSubtitle: "Organizza i tuoi pasti settimanali in modo semplice ed intuitivo.",
+            deleteMenu: "Elimina Menu",
+            caloriesFeatureHeading: "Contatore Calorie",
+            caloriesToggleLabel: "Attiva contatore delle calorie",
+            caloriesToggleSub: "Disattivato di default. Mostra totali giornalieri, settimanali e campo kcal sui piatti.",
+            weeklySummaryBadge: "Riepilogo Calorico Settimanale",
+            weeklyTotalLabel: "Totale Settimanale:",
+            dailyAvgLabel: "Media Giornaliera:",
+            kcalPerDay: "kcal/giorno",
+            footerText: "REMAWED10 MENU • Progettato per la massima privacy e personalizzazione.",
+            welcomeTitle: "Crea il tuo menu con REMAWED10 HUB!",
+            welcomeDesc: "Pianifica la tua settimana alimentare in modo facile e tieni tutti i tuoi dati protetti al 100%.",
+            continueBtn: "Continua",
+            addFood: "Aggiungi Cibo",
+            editFood: "Modifica Cibo",
+            mealTypeLabel: "Tipo di Pasto",
+            foodNameLabel: "Nome del Cibo / Piatto",
+            foodNamePlaceholder: "Es. Pasta al pomodoro fresco...",
+            caloriesLabel: "Calorie (kcal - opzionale)",
+            caloriesPlaceholder: "Es. 350",
+            cancelBtn: "Annulla",
+            saveFoodBtn: "Salva Cibo",
+            dishDetailTitle: "Dettaglio Piatto",
+            caloriesProvided: "Calorie Apportate",
+            notSpecified: "Non specificate",
+            closeBtn: "Chiudi",
+            addNewMenuTitle: "Aggiungi Nuovo Menu",
+            menuNameLabel: "Nome del Menu",
+            menuNamePlaceholder: "Es. Dieta Estiva, Menu Sportivo...",
+            createMenuBtn: "Crea Menu",
+            renameMenuTitle: "Rinomina Menu",
+            newNameLabel: "Nuovo Nome",
+            updateBtn: "Aggiorna",
+            settingsTitle: "Impostazioni Avanzate",
+            storageModeHeading: "Modalità di Salvataggio Dati",
+            storageLocalLabel: "Dispositivo Locale",
+            storageLocalSub: "Predefinito • Salvataggio su browser (localStorage)",
+            storageNoneLabel: "Nessun Salvataggio",
+            storageNoneSub: "Volatile (solo sessione corrente)",
+            mealTypesHeading: "Gestione Tipi di Pasto Giornalieri",
+            newTypeBtn: "Nuovo Tipo",
+            saveAndCloseBtn: "Salva e Chiudi",
+            newMealTypeTitle: "Nuovo Tipo di Pasto",
+            mealNameLabel: "Nome del Pasto",
+            mealNamePlaceholder: "Es. Spuntino Notturno",
+            bgColorLabel: "Colore di Sfondo",
+            bgColorDesc: "Scegli il colore di sfondo per le schede di questo pasto.",
+            addBtn: "Aggiungi",
+            noMealsInserted: "Nessun pasto inserito",
+            dayTotalLabel: "Totale:",
+            readMore: "Leggi tutto",
+            editTitle: "Modifica",
+            deleteTitle: "Elimina",
+            defaultBadge: "Predefinito",
+            lockedText: "Bloccato",
+            deleteMenuTabTitle: "Elimina",
+            toastCaloriesEnabled: "Contatore delle calorie attivato!",
+            toastCaloriesDisabled: "Contatore delle calorie disattivato.",
+            toastModeNone: "Modalità 'Nessun salvataggio' attiva. I dati saranno volatili.",
+            toastModeLocal: "Salvando sul Dispositivo Locale (localStorage).",
+            toastMenuCreated: "Menu \"{name}\" creato con successo!",
+            toastMenuRenamed: "Nome menu aggiornato!",
+            toastCannotDeleteLast: "Non puoi eliminare l'unico menu rimasto!",
+            confirmDeleteMenu: "Sei sicuro di voler eliminare \"{name}\" e tutti i suoi dati?",
+            toastMenuDeleted: "Menu \"{name}\" eliminato con successo.",
+            toastMealUpdated: "Piatto aggiornato con successo!",
+            toastMealAdded: "Piatto aggiunto con successo!",
+            toastMealRemoved: "Piatto rimosso.",
+            toastMealTypeAdded: "Tipo di pasto \"{name}\" aggiunto!",
+            toastMealTypeRemoved: "Tipo di pasto rimosso.",
+            toastPhotoGenerating: "Generazione foto del menu in corso...",
+            toastPhotoSaved: "Foto del menu salvata con successo!",
+            toastPhotoError: "Errore durante la generazione della foto.",
+            day_0: "Lunedì",
+            day_1: "Martedì",
+            day_2: "Mercoledì",
+            day_3: "Giovedì",
+            day_4: "Venerdì",
+            day_5: "Sabato",
+            day_6: "Domenica",
+            mt_colazione: "COLAZIONE",
+            mt_merenda_mattinata: "MERENDA MATTINATA",
+            mt_pranzo: "PRANZO",
+            mt_dolce_pomeridiano: "DOLCE POMERIDIANO",
+            mt_cena: "CENA",
+            mt_dolce_serale: "DOLCE SERALE"
+        };
 
-        // Default Meal Types with specified background colors
+        const EN_FALLBACK = {
+            privacyLocal: "Your data is saved on your local device (Browser).",
+            privacyNone: "Temporary mode active: your data will not be saved on reload!",
+            badgeLocal: "Local Device (Default)",
+            badgeNone: "No Saving",
+            photoMenu: "Menu Photo",
+            settings: "Settings",
+            newMenu: "New Menu",
+            defaultMenuName: "Main Menu",
+            editMenuNameTitle: "Edit Menu Name",
+            menuSubtitle: "Organize your weekly meals simply and intuitively.",
+            deleteMenu: "Delete Menu",
+            caloriesFeatureHeading: "Calorie Counter",
+            caloriesToggleLabel: "Enable calorie counter",
+            caloriesToggleSub: "Off by default. Shows daily/weekly totals and kcal field on dishes.",
+            weeklySummaryBadge: "Weekly Calorie Summary",
+            weeklyTotalLabel: "Weekly Total:",
+            dailyAvgLabel: "Daily Average:",
+            kcalPerDay: "kcal/day",
+            footerText: "REMAWED10 MENU • Designed for maximum privacy and customization.",
+            welcomeTitle: "Create your menu with REMAWED10 HUB!",
+            welcomeDesc: "Plan your weekly meals easily and keep all your data 100% protected.",
+            continueBtn: "Continue",
+            addFood: "Add Food",
+            editFood: "Edit Food",
+            mealTypeLabel: "Meal Type",
+            foodNameLabel: "Food / Dish Name",
+            foodNamePlaceholder: "e.g. Fresh tomato pasta...",
+            caloriesLabel: "Calories (kcal - optional)",
+            caloriesPlaceholder: "e.g. 350",
+            cancelBtn: "Cancel",
+            saveFoodBtn: "Save Food",
+            dishDetailTitle: "Dish Details",
+            caloriesProvided: "Calories Provided",
+            notSpecified: "Not specified",
+            closeBtn: "Close",
+            addNewMenuTitle: "Add New Menu",
+            menuNameLabel: "Menu Name",
+            menuNamePlaceholder: "e.g. Summer Diet, Sports Menu...",
+            createMenuBtn: "Create Menu",
+            renameMenuTitle: "Rename Menu",
+            newNameLabel: "New Name",
+            updateBtn: "Update",
+            settingsTitle: "Advanced Settings",
+            storageModeHeading: "Data Saving Mode",
+            storageLocalLabel: "Local Device",
+            storageLocalSub: "Default • Saved in browser (localStorage)",
+            storageNoneLabel: "No Saving",
+            storageNoneSub: "Volatile (current session only)",
+            mealTypesHeading: "Daily Meal Types Management",
+            newTypeBtn: "New Type",
+            saveAndCloseBtn: "Save & Close",
+            newMealTypeTitle: "New Meal Type",
+            mealNameLabel: "Meal Name",
+            mealNamePlaceholder: "e.g. Late Night Snack",
+            bgColorLabel: "Background Color",
+            bgColorDesc: "Choose the background color for cards of this meal type.",
+            addBtn: "Add",
+            noMealsInserted: "No meals added",
+            dayTotalLabel: "Total:",
+            readMore: "Read more",
+            editTitle: "Edit",
+            deleteTitle: "Delete",
+            defaultBadge: "Default",
+            lockedText: "Locked",
+            deleteMenuTabTitle: "Delete",
+            toastCaloriesEnabled: "Calorie counter enabled!",
+            toastCaloriesDisabled: "Calorie counter disabled.",
+            toastModeNone: "'No saving' mode active. Data will be volatile.",
+            toastModeLocal: "Saving to Local Device (localStorage).",
+            toastMenuCreated: "Menu \"{name}\" created successfully!",
+            toastMenuRenamed: "Menu name updated!",
+            toastCannotDeleteLast: "You cannot delete the last remaining menu!",
+            confirmDeleteMenu: "Are you sure you want to delete \"{name}\" and all its data?",
+            toastMenuDeleted: "Menu \"{name}\" deleted successfully.",
+            toastMealUpdated: "Dish updated successfully!",
+            toastMealAdded: "Dish added successfully!",
+            toastMealRemoved: "Dish removed.",
+            toastMealTypeAdded: "Meal type \"{name}\" added!",
+            toastMealTypeRemoved: "Meal type removed.",
+            toastPhotoGenerating: "Generating menu photo...",
+            toastPhotoSaved: "Menu photo saved successfully!",
+            toastPhotoError: "Error generating the photo.",
+            day_0: "Monday",
+            day_1: "Tuesday",
+            day_2: "Wednesday",
+            day_3: "Thursday",
+            day_4: "Friday",
+            day_5: "Saturday",
+            day_6: "Sunday",
+            mt_colazione: "BREAKFAST",
+            mt_merenda_mattinata: "MORNING SNACK",
+            mt_pranzo: "LUNCH",
+            mt_dolce_pomeridiano: "AFTERNOON TREAT",
+            mt_cena: "DINNER",
+            mt_dolce_serale: "EVENING TREAT"
+        };
+
+        let activeDict = { ...BASE_STRINGS };
+        let currentClientLang = 'it';
+
+        function getClientLocale() {
+            const raw = (Array.isArray(navigator.languages) && navigator.languages.length)
+                ? navigator.languages[0]
+                : (navigator.language || 'it');
+            return String(raw || 'it').trim();
+        }
+
+        function getBaseLangCode(locale) {
+            const lower = locale.toLowerCase();
+            if (lower.startsWith('zh-tw') || lower.startsWith('zh-hk') || lower.startsWith('zh-hant')) return 'zh-TW';
+            if (lower.startsWith('zh')) return 'zh-CN';
+            return lower.split('-')[0] || 'it';
+        }
+
+        function t(key, params = {}) {
+            let text = activeDict[key] !== undefined ? activeDict[key] : (BASE_STRINGS[key] || key);
+            Object.keys(params).forEach(k => {
+                text = text.replace(`{${k}}`, params[k]);
+            });
+            return text;
+        }
+
+        function getLocalizedDays() {
+            try {
+                const fmt = new Intl.DateTimeFormat(currentClientLang, { weekday: 'long' });
+                const days = [];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(Date.UTC(2024, 0, 1 + i));
+                    const label = fmt.format(d);
+                    days.push(label.charAt(0).toUpperCase() + label.slice(1));
+                }
+                return days;
+            } catch (e) {
+                return [t('day_0'), t('day_1'), t('day_2'), t('day_3'), t('day_4'), t('day_5'), t('day_6')];
+            }
+        }
+
+        function applyTranslationsToDOM() {
+            document.documentElement.lang = currentClientLang;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                const key = el.getAttribute('data-i18n-title');
+                el.title = t(key);
+            });
+
+            appState.mealTypes.forEach(mt => {
+                const key = 'mt_' + mt.id;
+                if (BASE_STRINGS[key]) {
+                    mt.name = t(key);
+                }
+            });
+
+            if (appState.menus.length > 0 && appState.menus[0].id === 'menu_default_1') {
+                const prevDefault = localStorage.getItem('remawed10_last_default_menu_name') || BASE_STRINGS.defaultMenuName;
+                if (appState.menus[0].name === BASE_STRINGS.defaultMenuName || appState.menus[0].name === EN_FALLBACK.defaultMenuName || appState.menus[0].name === prevDefault) {
+                    appState.menus[0].name = t('defaultMenuName');
+                    localStorage.setItem('remawed10_last_default_menu_name', appState.menus[0].name);
+                }
+            }
+        }
+
+        async function translateTextViaGoogle(text, targetLang) {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=it&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Translation HTTP error');
+            const data = await res.json();
+            if (Array.isArray(data) && Array.isArray(data[0])) {
+                return data[0].map(part => part[0]).join('');
+            }
+            return text;
+        }
+
+        async function autoTranslateForClient() {
+            const fullLocale = getClientLocale();
+            const targetLang = getBaseLangCode(fullLocale);
+            currentClientLang = targetLang;
+
+            if (targetLang === 'it') {
+                activeDict = { ...BASE_STRINGS };
+                applyTranslationsToDOM();
+                renderAll();
+                return;
+            }
+
+            activeDict = { ...EN_FALLBACK };
+            applyTranslationsToDOM();
+            renderAll();
+
+            const cacheKey = `remawed10_i18n_cache_v2_${targetLang}`;
+            try {
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) {
+                    const parsedCache = JSON.parse(cached);
+                    if (parsedCache && parsedCache.photoMenu) {
+                        activeDict = { ...EN_FALLBACK, ...parsedCache };
+                        applyTranslationsToDOM();
+                        renderAll();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const keys = Object.keys(BASE_STRINGS);
+                const preparedValues = keys.map(k => BASE_STRINGS[k].replace(/\{name\}/g, '[[NAME]]'));
+                const separator = '\n|||SEP|||\n';
+                const combined = preparedValues.join(separator);
+
+                const translatedCombined = await translateTextViaGoogle(combined, targetLang);
+                const parts = translatedCombined.split(/\n?\|\|\|SEP\|\|\|\n?/);
+
+                if (parts.length === keys.length) {
+                    const newDict = {};
+                    keys.forEach((k, idx) => {
+                        let val = (parts[idx] || BASE_STRINGS[k]).trim().replace(/\[\[NAME\]\]/gi, '{name}');
+                        if (k.startsWith('mt_')) {
+                            val = val.toUpperCase();
+                        }
+                        newDict[k] = val;
+                    });
+                    activeDict = newDict;
+                    try {
+                        localStorage.setItem(cacheKey, JSON.stringify(newDict));
+                    } catch (e) {}
+                    applyTranslationsToDOM();
+                    renderAll();
+                }
+            } catch (err) {
+                console.warn('Auto-translation fallback active:', err);
+            }
+        }
+
         const DEFAULT_MEAL_TYPES = [
-            { id: 'colazione', name: 'COLAZIONE', color: '#FFF9C4' },          // Giallo
-            { id: 'merenda_mattinata', name: 'MERENDA MATTINATA', color: '#E0E0E0' }, // Grigia
-            { id: 'pranzo', name: 'PRANZO', color: '#FFE0B2' },                // Arancione
-            { id: 'dolce_pomeridiano', name: 'DOLCE POMERIDIANO', color: '#F8BBD0' }, // Rosa
-            { id: 'cena', name: 'CENA', color: '#BBDEFB' },                    // Blu
-            { id: 'dolce_serale', name: 'DOLCE SERALE', color: '#C8E6C9' }     // Verde
+            { id: 'colazione', name: 'COLAZIONE', color: '#FFF9C4' },
+            { id: 'merenda_mattinata', name: 'MERENDA MATTINATA', color: '#E0E0E0' },
+            { id: 'pranzo', name: 'PRANZO', color: '#FFE0B2' },
+            { id: 'dolce_pomeridiano', name: 'DOLCE POMERIDIANO', color: '#F8BBD0' },
+            { id: 'cena', name: 'CENA', color: '#BBDEFB' },
+            { id: 'dolce_serale', name: 'DOLCE SERALE', color: '#C8E6C9' }
         ];
 
-        // App State
         let appState = {
-            storageMode: 'google', // 'google' (default), 'local', 'none'
+            storageMode: 'local', // 'local' (default), 'none'
+            showCalories: false, // Disabled by default; enabled from Settings
             mealTypes: [...DEFAULT_MEAL_TYPES],
             menus: [
                 {
@@ -399,20 +764,20 @@
             activeMenuId: 'menu_default_1'
         };
 
-        // Initialize App on DOM Content Loaded
         document.addEventListener('DOMContentLoaded', () => {
             loadState();
-            renderAll();
+            autoTranslateForClient();
             checkAndShowWelcomeScreen();
         });
 
-        // --- Onboarding / Welcome Screen Logic ---
+        window.addEventListener('languagechange', () => {
+            autoTranslateForClient();
+        });
+
         function checkAndShowWelcomeScreen() {
-            // Check if welcome screen has already been manually dismissed in this session or stored
             const isWelcomeDismissed = sessionStorage.getItem('remawed10_welcome_dismissed');
             if (isWelcomeDismissed) return;
 
-            // Count total meals across all menus
             let totalMealsCount = 0;
             appState.menus.forEach(menu => {
                 if (menu.days) {
@@ -424,7 +789,6 @@
                 }
             });
 
-            // Show welcome screen ONLY if there are no meal entries added yet
             if (totalMealsCount === 0) {
                 const welcomeEl = document.getElementById('welcomeScreen');
                 if (welcomeEl) {
@@ -441,23 +805,25 @@
             }
         }
 
-        // --- State Persistence & Storage Management ---
         function loadState() {
             try {
                 const savedStorageMode = localStorage.getItem('remawed10_storageMode');
-                if (savedStorageMode) {
+                if (savedStorageMode === 'local' || savedStorageMode === 'none') {
                     appState.storageMode = savedStorageMode;
+                } else {
+                    appState.storageMode = 'local';
                 }
 
                 if (appState.storageMode === 'none') {
-                    // Do not load data from storage, use initial default state
                     return;
                 }
 
-                const storageKey = appState.storageMode === 'google' ? 'remawed10_google_simulated_data' : 'remawed10_local_data';
-                const savedData = localStorage.getItem(storageKey);
+                const savedData = localStorage.getItem('remawed10_local_data');
                 if (savedData) {
                     const parsed = JSON.parse(savedData);
+                    if (typeof parsed.showCalories === 'boolean') {
+                        appState.showCalories = parsed.showCalories;
+                    }
                     if (parsed.menus && parsed.menus.length > 0) {
                         appState.menus = parsed.menus;
                         appState.activeMenuId = parsed.activeMenuId || appState.menus[0].id;
@@ -476,16 +842,23 @@
 
             try {
                 const dataToSave = {
+                    showCalories: appState.showCalories,
                     menus: appState.menus,
                     mealTypes: appState.mealTypes,
                     activeMenuId: appState.activeMenuId
                 };
-                const storageKey = appState.storageMode === 'google' ? 'remawed10_google_simulated_data' : 'remawed10_local_data';
-                localStorage.setItem(storageKey, JSON.stringify(dataToSave));
+                localStorage.setItem('remawed10_local_data', JSON.stringify(dataToSave));
                 localStorage.setItem('remawed10_storageMode', appState.storageMode);
             } catch (e) {
                 console.error("Error saving state:", e);
             }
+        }
+
+        function toggleCalorieCounter(enabled) {
+            appState.showCalories = Boolean(enabled);
+            saveState();
+            renderAll();
+            showToast(appState.showCalories ? t('toastCaloriesEnabled') : t('toastCaloriesDisabled'), appState.showCalories ? 'success' : 'info');
         }
 
         function changeStorageMode(mode) {
@@ -493,12 +866,9 @@
             localStorage.setItem('remawed10_storageMode', mode);
             
             if (mode === 'none') {
-                showToast("Modalità 'Nessun salvataggio' attiva. I dati saranno volatili.", "warning");
-            } else if (mode === 'google') {
-                showToast("Salvando nel tuo Account Google 100% privato!", "success");
-                saveState();
+                showToast(t('toastModeNone'), "warning");
             } else {
-                showToast("Salvando sul Dispositivo Locale (localStorage).", "info");
+                showToast(t('toastModeLocal'), "info");
                 saveState();
             }
             updateStorageIndicator();
@@ -507,16 +877,15 @@
         function updateStorageIndicator() {
             const modeText = document.getElementById('storageModeText');
             const privacyBanner = document.getElementById('dynamicPrivacyBanner');
-            const googleRadio = document.querySelector('input[name="storageMode"][value="google"]');
             const localRadio = document.querySelector('input[name="storageMode"][value="local"]');
             const noneRadio = document.querySelector('input[name="storageMode"][value="none"]');
+            const calorieCheckbox = document.getElementById('calorieCounterCheckbox');
 
-            if (googleRadio) googleRadio.checked = (appState.storageMode === 'google');
+            if (calorieCheckbox) calorieCheckbox.checked = Boolean(appState.showCalories);
             if (localRadio) localRadio.checked = (appState.storageMode === 'local');
             if (noneRadio) noneRadio.checked = (appState.storageMode === 'none');
 
-            // Highlight label borders
-            ['Google', 'Local', 'None'].forEach(m => {
+            ['Local', 'None'].forEach(m => {
                 const el = document.getElementById(`labelStorage${m}`);
                 if (el) {
                     if (appState.storageMode === m.toLowerCase()) {
@@ -529,25 +898,19 @@
                 }
             });
 
-            if (appState.storageMode === 'google') {
-                modeText.innerHTML = '<i class="fa-brands fa-google text-blue-400 mr-1"></i> Account Google (100% Privato)';
+            if (appState.storageMode === 'local') {
+                modeText.innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-400 mr-1"></i> ${escapeHtml(t('badgeLocal'))}`;
                 if (privacyBanner) {
-                    privacyBanner.innerHTML = '<i class="fa-solid fa-shield-halved text-emerald-400 mr-1.5"></i> i tuoi dati non vengono salvati in nessun cloud o pc ma nel tuo account google 100% privato!';
-                }
-            } else if (appState.storageMode === 'local') {
-                modeText.innerHTML = '<i class="fa-solid fa-hard-drive text-emerald-400 mr-1"></i> Dispositivo Locale';
-                if (privacyBanner) {
-                    privacyBanner.innerHTML = '<i class="fa-solid fa-hard-drive text-emerald-400 mr-1.5"></i> I tuoi dati sono salvati solo sul tuo dispositivo locale (Browser)!';
+                    privacyBanner.innerHTML = `<i class="fa-solid fa-hard-drive text-emerald-400 mr-1.5"></i> ${escapeHtml(t('privacyLocal'))}`;
                 }
             } else {
-                modeText.innerHTML = '<i class="fa-solid fa-ban text-amber-400 mr-1"></i> Nessun Salvataggio';
+                modeText.innerHTML = `<i class="fa-solid fa-ban text-amber-400 mr-1"></i> ${escapeHtml(t('badgeNone'))}`;
                 if (privacyBanner) {
-                    privacyBanner.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1.5"></i> Modalità temporanea attiva: i tuoi dati non verranno salvati al riavvio!';
+                    privacyBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1.5"></i> ${escapeHtml(t('privacyNone'))}`;
                 }
             }
         }
 
-        // --- Render Functions ---
         function renderAll() {
             renderMenuTabs();
             renderActiveMenuContent();
@@ -575,13 +938,12 @@
 
                 tabGroup.appendChild(btn);
 
-                // Quick delete icon on tab if more than one menu exists
                 if (appState.menus.length > 1) {
                     const deleteTabBtn = document.createElement('button');
                     deleteTabBtn.className = `p-2 rounded-xl text-xs transition-colors ${
                         isActive ? 'text-indigo-200 hover:text-white hover:bg-indigo-700' : 'text-slate-400 hover:text-red-600 hover:bg-slate-200'
                     }`;
-                    deleteTabBtn.title = `Elimina ${menu.name}`;
+                    deleteTabBtn.title = `${t('deleteMenuTabTitle')} ${menu.name}`;
                     deleteTabBtn.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
                     deleteTabBtn.onclick = (e) => {
                         e.stopPropagation();
@@ -603,64 +965,69 @@
             const activeMenu = appState.menus.find(m => m.id === appState.activeMenuId) || appState.menus[0];
             if (!activeMenu) return;
 
-            // Update active menu id in case of fallback
             appState.activeMenuId = activeMenu.id;
 
             document.getElementById('activeMenuTitle').textContent = activeMenu.name;
             document.getElementById('editMenuNameInput').value = activeMenu.name;
+
+            const calorieBanner = document.getElementById('weeklyCalorieBanner');
+            if (calorieBanner) {
+                if (appState.showCalories) {
+                    calorieBanner.classList.remove('hidden');
+                } else {
+                    calorieBanner.classList.add('hidden');
+                }
+            }
 
             const gridContainer = document.getElementById('weeklyGrid');
             gridContainer.innerHTML = '';
 
             let totalWeeklyCalories = 0;
             const dailyTotals = [];
+            const daysList = getLocalizedDays();
 
-            DAYS_OF_WEEK.forEach((dayName, dayIndex) => {
+            daysList.forEach((dayName, dayIndex) => {
                 const dayMeals = activeMenu.days[dayIndex] || [];
                 
-                // Calculate total calories for the day
                 let dayCalorieSum = 0;
-                let hasCaloriesEntered = false;
-
                 dayMeals.forEach(meal => {
                     if (meal.calories !== undefined && meal.calories !== null && meal.calories !== '') {
                         const cal = parseInt(meal.calories, 10);
                         if (!isNaN(cal)) {
                             dayCalorieSum += cal;
-                            hasCaloriesEntered = true;
                         }
                     }
                 });
 
                 totalWeeklyCalories += dayCalorieSum;
-                dailyTotals.push({ dayName, calSum: dayCalorieSum, hasCaloriesEntered });
+                dailyTotals.push({ dayName, calSum: dayCalorieSum });
 
                 const dayCard = document.createElement('div');
                 dayCard.className = 'bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between';
 
                 let mealsHtml = '';
                 if (dayMeals.length === 0) {
-                    mealsHtml = `<div class="text-center py-6 text-slate-400 text-xs italic">Nessun pasto inserito</div>`;
+                    mealsHtml = `<div class="text-center py-6 text-slate-400 text-xs italic">${escapeHtml(t('noMealsInserted'))}</div>`;
                 } else {
                     mealsHtml = dayMeals.map(meal => {
                         const mealTypeObj = appState.mealTypes.find(t => t.id === meal.typeId) || { name: meal.typeId, color: '#f1f5f9' };
                         const isLong = meal.name.length > 22;
-                        const calText = (meal.calories !== undefined && meal.calories !== null && meal.calories !== '') ? `${meal.calories} kcal` : null;
+                        const calText = (appState.showCalories && meal.calories !== undefined && meal.calories !== null && meal.calories !== '') ? `${meal.calories} kcal` : null;
 
                         return `
                             <div class="p-3 rounded-2xl shadow-xs border border-slate-100 flex flex-col gap-1 transition-all hover:shadow-md" style="background-color: ${mealTypeObj.color};">
                                 <div class="flex justify-between items-start gap-2">
                                     <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-white/80 text-slate-800 tracking-wider">${escapeHtml(mealTypeObj.name)}</span>
-                                    <div class="flex items-center gap-1">
-                                        <button onclick="openEditMealModal(${dayIndex}, '${meal.id}')" class="text-slate-600 hover:text-indigo-600 p-1 text-xs" title="Modifica"><i class="fa-solid fa-pen"></i></button>
-                                        <button onclick="deleteMeal(${dayIndex}, '${meal.id}')" class="text-slate-600 hover:text-red-600 p-1 text-xs" title="Elimina"><i class="fa-solid fa-trash"></i></button>
+                                    <div class="no-capture flex items-center gap-1">
+                                        <button onclick="openEditMealModal(${dayIndex}, '${meal.id}')" class="text-slate-600 hover:text-indigo-600 p-1 text-xs" title="${escapeHtml(t('editTitle'))}"><i class="fa-solid fa-pen"></i></button>
+                                        <button onclick="deleteMeal(${dayIndex}, '${meal.id}')" class="text-slate-600 hover:text-red-600 p-1 text-xs" title="${escapeHtml(t('deleteTitle'))}"><i class="fa-solid fa-trash"></i></button>
                                     </div>
                                 </div>
                                 <h4 class="font-bold text-slate-900 text-sm mt-1 leading-snug break-words">${escapeHtml(meal.name)}</h4>
                                 ${calText ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-800 bg-white/60 px-2 py-0.5 rounded-md w-max mt-0.5"><i class="fa-solid fa-fire text-amber-600"></i> ${calText}</span>` : ''}
                                 ${isLong ? `
-                                    <button onclick="openDetailModalData('${escapeHtml(mealTypeObj.name)}', '${escapeHtml(meal.name)}', '${calText || 'Non specificate'}', '${mealTypeObj.color}')" class="mt-2 text-xs font-bold text-indigo-800 hover:text-indigo-950 underline self-start flex items-center gap-1">
-                                        <i class="fa-solid fa-book-open"></i> Leggi tutto
+                                    <button onclick="openDetailModalData('${escapeHtml(mealTypeObj.name)}', '${escapeHtml(meal.name)}', '${escapeHtml(calText || t('notSpecified'))}', '${mealTypeObj.color}')" class="no-capture mt-2 text-xs font-bold text-indigo-800 hover:text-indigo-950 underline self-start flex items-center gap-1">
+                                        <i class="fa-solid fa-book-open"></i> ${escapeHtml(t('readMore'))}
                                     </button>
                                 ` : ''}
                             </div>
@@ -668,14 +1035,16 @@
                     }).join('');
                 }
 
+                const dayCalorieLine = appState.showCalories
+                    ? `<p class="text-[11px] font-bold text-amber-600 mt-0.5 flex items-center gap-1"><i class="fa-solid fa-fire text-xs"></i> ${escapeHtml(t('dayTotalLabel'))} ${dayCalorieSum} kcal</p>`
+                    : '';
+
                 dayCard.innerHTML = `
                     <div>
                         <div class="border-b border-slate-100 pb-3 mb-3 flex justify-between items-center">
                             <div>
-                                <h3 class="font-extrabold text-slate-900 text-base">${dayName}</h3>
-                                <p class="text-[11px] font-bold text-amber-600 mt-0.5 flex items-center gap-1">
-                                    <i class="fa-solid fa-fire text-xs"></i> Totale: ${dayCalorieSum} kcal
-                                </p>
+                                <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(dayName)}</h3>
+                                ${dayCalorieLine}
                             </div>
                             <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">${dayMeals.length}</span>
                         </div>
@@ -683,9 +1052,9 @@
                             ${mealsHtml}
                         </div>
                     </div>
-                    <div>
+                    <div class="no-capture">
                         <button onclick="openAddMealModal(${dayIndex})" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 font-bold text-xs transition-all flex items-center justify-center gap-2 border border-slate-200 active:scale-95">
-                            <i class="fa-solid fa-plus text-sm"></i> Aggiungi Cibo
+                            <i class="fa-solid fa-plus text-sm"></i> ${escapeHtml(t('addFood'))}
                         </button>
                     </div>
                 `;
@@ -693,21 +1062,21 @@
                 gridContainer.appendChild(dayCard);
             });
 
-            // Update Weekly Calorie Summary Banner
-            document.getElementById('weeklyCalorieTotalDisplay').textContent = totalWeeklyCalories.toLocaleString();
-            const avgCalories = Math.round(totalWeeklyCalories / 7);
-            document.getElementById('weeklyCalorieAvgDisplay').textContent = avgCalories.toLocaleString();
+            if (appState.showCalories) {
+                document.getElementById('weeklyCalorieTotalDisplay').textContent = totalWeeklyCalories.toLocaleString();
+                const avgCalories = Math.round(totalWeeklyCalories / 7);
+                document.getElementById('weeklyCalorieAvgDisplay').textContent = avgCalories.toLocaleString();
 
-            const breakdownContainer = document.getElementById('weeklyCalorieBreakdown');
-            breakdownContainer.innerHTML = dailyTotals.map(d => `
-                <div class="bg-white/15 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/20 text-center min-w-[60px]">
-                    <span class="block text-[10px] font-medium text-amber-100 uppercase">${d.dayName.substring(0, 3)}</span>
-                    <span class="block text-xs font-black text-white">${d.calSum}</span>
-                </div>
-            `).join('');
+                const breakdownContainer = document.getElementById('weeklyCalorieBreakdown');
+                breakdownContainer.innerHTML = dailyTotals.map(d => `
+                    <div class="bg-white/15 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/20 text-center min-w-[60px]">
+                        <span class="block text-[10px] font-medium text-amber-100 uppercase">${escapeHtml(d.dayName.substring(0, 3))}</span>
+                        <span class="block text-xs font-black text-white">${d.calSum}</span>
+                    </div>
+                `).join('');
+            }
         }
 
-        // --- Menu Management ---
         function openAddMenuModal() {
             document.getElementById('newMenuNameInput').value = '';
             document.getElementById('addMenuModal').classList.remove('hidden');
@@ -731,7 +1100,7 @@
             saveState();
             renderAll();
             closeAddMenuModal();
-            showToast(`Menu "${name}" creato con successo!`, "success");
+            showToast(t('toastMenuCreated', { name }), "success");
         }
 
         function openEditActiveMenuModal() {
@@ -751,7 +1120,7 @@
                 saveState();
                 renderAll();
                 closeEditActiveMenuModal();
-                showToast("Nome menu aggiornato!", "success");
+                showToast(t('toastMenuRenamed'), "success");
             }
         }
 
@@ -761,38 +1130,44 @@
 
         function deleteSpecificMenu(menuId) {
             if (appState.menus.length <= 1) {
-                showToast("Non puoi eliminare l'unico menu rimasto!", "warning");
+                showToast(t('toastCannotDeleteLast'), "warning");
                 return;
             }
             const targetMenu = appState.menus.find(m => m.id === menuId);
-            const menuName = targetMenu ? targetMenu.name : 'questo menu';
+            const menuName = targetMenu ? targetMenu.name : '';
 
-            if (confirm(`Sei sicuro di voler eliminare "${menuName}" e tutti i suoi dati?`)) {
+            if (confirm(t('confirmDeleteMenu', { name: menuName }))) {
                 appState.menus = appState.menus.filter(m => m.id !== menuId);
                 
-                // If deleted active menu, switch to the first remaining menu
                 if (appState.activeMenuId === menuId) {
                     appState.activeMenuId = appState.menus[0].id;
                 }
                 
                 saveState();
                 renderAll();
-                showToast(`Menu "${menuName}" eliminato con successo.`, "info");
+                showToast(t('toastMenuDeleted', { name: menuName }), "info");
             }
         }
 
-        // --- Meal Management ---
         function openAddMealModal(dayIndex, mealId = null) {
             document.getElementById('mealDayIndex').value = dayIndex;
             document.getElementById('mealEditId').value = mealId || '';
             document.getElementById('mealForm').reset();
 
-            // Populate meal type select
+            const calField = document.getElementById('mealCaloriesField');
+            if (calField) {
+                if (appState.showCalories) {
+                    calField.classList.remove('hidden');
+                } else {
+                    calField.classList.add('hidden');
+                }
+            }
+
             const select = document.getElementById('mealTypeSelect');
-            select.innerHTML = appState.mealTypes.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+            select.innerHTML = appState.mealTypes.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
 
             if (mealId) {
-                document.getElementById('mealModalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Modifica Cibo';
+                document.getElementById('mealModalTitle').innerHTML = `<i class="fa-solid fa-pen"></i> ${escapeHtml(t('editFood'))}`;
                 const activeMenu = appState.menus.find(m => m.id === appState.activeMenuId);
                 const meal = activeMenu.days[dayIndex].find(m => m.id === mealId);
                 if (meal) {
@@ -801,7 +1176,7 @@
                     document.getElementById('mealCaloriesInput').value = meal.calories !== undefined ? meal.calories : '';
                 }
             } else {
-                document.getElementById('mealModalTitle').innerHTML = '<i class="fa-solid fa-utensils"></i> Aggiungi Cibo';
+                document.getElementById('mealModalTitle').innerHTML = `<i class="fa-solid fa-utensils"></i> ${escapeHtml(t('addFood'))}`;
             }
 
             document.getElementById('mealModal').classList.remove('hidden');
@@ -830,24 +1205,24 @@
             if (!activeMenu) return;
 
             if (mealEditId) {
-                // Edit existing meal
                 const meal = activeMenu.days[dayIndex].find(m => m.id === mealEditId);
                 if (meal) {
                     meal.typeId = typeId;
                     meal.name = name;
-                    meal.calories = calories;
+                    if (appState.showCalories || caloriesVal !== '') {
+                        meal.calories = calories;
+                    }
                 }
-                showToast("Piatto aggiornato con successo!", "success");
+                showToast(t('toastMealUpdated'), "success");
             } else {
-                // Add new meal
                 const newMeal = {
                     id: 'meal_' + Date.now() + Math.random().toString(36).substr(2, 5),
                     typeId,
                     name,
-                    calories
+                    calories: appState.showCalories ? calories : ''
                 };
                 activeMenu.days[dayIndex].push(newMeal);
-                showToast("Piatto aggiunto con successo!", "success");
+                showToast(t('toastMealAdded'), "success");
             }
 
             saveState();
@@ -861,23 +1236,29 @@
                 activeMenu.days[dayIndex] = activeMenu.days[dayIndex].filter(m => m.id !== mealId);
                 saveState();
                 renderAll();
-                showToast("Piatto rimosso.", "info");
+                showToast(t('toastMealRemoved'), "info");
             }
         }
 
-        // --- Detail Modal for Long Text ---
         function openDetailModalData(typeName, foodName, foodCalories, colorHex) {
             document.getElementById('detailBadge').textContent = typeName;
             document.getElementById('detailBadge').style.backgroundColor = colorHex;
             document.getElementById('detailFoodName').textContent = foodName;
-            document.getElementById('detailFoodCalories').textContent = foodCalories;
+            const calBox = document.getElementById('detailCaloriesBox');
+            if (calBox) {
+                if (appState.showCalories) {
+                    calBox.classList.remove('hidden');
+                    document.getElementById('detailFoodCalories').textContent = foodCalories;
+                } else {
+                    calBox.classList.add('hidden');
+                }
+            }
             document.getElementById('detailModal').classList.remove('hidden');
         }
         function closeDetailModal() {
             document.getElementById('detailModal').classList.add('hidden');
         }
 
-        // --- Settings & Custom Meal Types ---
         function openSettingsModal() {
             updateStorageIndicator();
             renderMealTypesList();
@@ -891,18 +1272,18 @@
             const container = document.getElementById('mealTypesListContainer');
             container.innerHTML = '';
 
-            appState.mealTypes.forEach(t => {
-                const isDefault = DEFAULT_MEAL_TYPES.some(dt => dt.id === t.id);
+            appState.mealTypes.forEach(item => {
+                const isDefault = DEFAULT_MEAL_TYPES.some(dt => dt.id === item.id);
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50';
                 row.innerHTML = `
                     <div class="flex items-center gap-3">
-                        <div class="w-6 h-6 rounded-lg border border-slate-300" style="background-color: ${t.color};"></div>
-                        <span class="font-bold text-slate-800 text-sm">${escapeHtml(t.name)}</span>
-                        ${isDefault ? '<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold">Predefinito</span>' : ''}
+                        <div class="w-6 h-6 rounded-lg border border-slate-300" style="background-color: ${item.color};"></div>
+                        <span class="font-bold text-slate-800 text-sm">${escapeHtml(item.name)}</span>
+                        ${isDefault ? `<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold">${escapeHtml(t('defaultBadge'))}</span>` : ''}
                     </div>
                     <div>
-                        ${!isDefault ? `<button onclick="deleteMealType('${t.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-slate-400">Bloccato</span>'}
+                        ${!isDefault ? `<button onclick="deleteMealType('${item.id}')" class="text-red-500 hover:text-red-700 p-1.5 rounded-lg hover:bg-red-50 transition-colors"><i class="fa-solid fa-trash"></i></button>` : `<span class="text-xs text-slate-400">${escapeHtml(t('lockedText'))}</span>`}
                     </div>
                 `;
                 container.appendChild(row);
@@ -930,42 +1311,48 @@
             renderAll();
             renderMealTypesList();
             closeAddMealTypeSubModal();
-            showToast(`Tipo di pasto "${name}" aggiunto!`, "success");
+            showToast(t('toastMealTypeAdded', { name }), "success");
         }
 
         function deleteMealType(typeId) {
-            appState.mealTypes = appState.mealTypes.filter(t => t.id !== typeId);
+            appState.mealTypes = appState.mealTypes.filter(item => item.id !== typeId);
             saveState();
             renderAll();
             renderMealTypesList();
-            showToast("Tipo di pasto rimosso.", "info");
+            showToast(t('toastMealTypeRemoved'), "info");
         }
 
-        // --- Capture Menu Photo Feature ---
         function captureMenuPhoto() {
-            showToast("Generazione foto del menu in corso...", "info");
+            showToast(t('toastPhotoGenerating'), "info");
             const captureArea = document.getElementById('captureArea');
             
             html2canvas(captureArea, {
                 scale: 2,
                 useCORS: true,
-                backgroundColor: '#f8fafc'
+                backgroundColor: '#f8fafc',
+                windowWidth: 1440,
+                width: 1400,
+                onclone: (clonedDoc) => {
+                    const clonedArea = clonedDoc.getElementById('captureArea');
+                    if (clonedArea) {
+                        clonedArea.classList.add('desktop-capture-mode');
+                    }
+                }
             }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `REMAWED10_MENU_${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
-                showToast("Foto del menu salvata con successo!", "success");
+                showToast(t('toastPhotoSaved'), "success");
             }).catch(err => {
                 console.error("Capture error:", err);
-                showToast("Errore durante la generazione della foto.", "error");
+                showToast(t('toastPhotoError'), "error");
             });
         }
 
-        // --- Utility Functions ---
         function escapeHtml(str) {
             if (!str) return '';
-            return str.replace(/&/g, "&amp;")
+            return String(str).replace(/&/g, "&amp;")
                       .replace(/</g, "&lt;")
                       .replace(/>/g, "&gt;")
                       .replace(/"/g, "&quot;")
